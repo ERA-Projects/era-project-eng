@@ -1,6 +1,6 @@
 #pragma once
-#include <windows.h>
 #include <cstdint>
+#include <windows.h>
 
 namespace erm_functions
 {
@@ -12,8 +12,8 @@ constexpr int ANY_SUBTYPE = -1;
 
 // Pure spatial ordering: xyz contains count triples; output holds count indices.
 // No game access or map mutation. Returns index count, -1 for invalid arguments.
-using OrderGarrisonSites = int(__stdcall *)(const int* xyz, int count, int mapSize,
-                                           int* output, int capacity, unsigned seed);
+using OrderGarrisonSites = int(__stdcall *)(const int *xyz, int count, int mapSize, int *output, int capacity,
+                                            unsigned seed);
 // Tries to place special terrains on level z. Returns placements or -1 on failure.
 // A failure can follow a partial placement pass, so do not retry on -1.
 using AddSpecialTerrainsEx = int(__stdcall *)(int attempts, int z);
@@ -79,24 +79,23 @@ enum ReplacementResult : int
 {
     ReplacementRejected = 0, // No deletion was attempted; source remains intact.
     ReplacementSucceeded = 1,
-    ReplacementPartialFailure = -1, // Deletion attempted or source changed by a hook; stop this pass.
-    ReplacementMapChanged = -2, // Map was left/reloaded by a native hook; stop all map access.
+    ReplacementPartialFailure = -1,    // Deletion attempted or source changed by a hook; stop this pass.
+    ReplacementMapChanged = -2,        // Map was left/reloaded by a native hook; stop all map access.
     ReplacementNetworkUnsupported = -3 // No map changes; selected DEF is not networked in v1.
 };
 using GetObjectReplacementApiVersion = int(__stdcall *)();
 // Writes 15 integers; layout is documented in ERA_RuntimeServices/Docs/OBJECT_REPLACEMENT.md.
 using GetObjectGeometry = int(__stdcall *)(int x, int y, int z, int *output, int capacity);
 // Returns an opaque 1-based prototype token, or 0 if no variant fits. Tokens are map-local.
-using FindObjectReplacement = int(__stdcall *)(int x, int y, int z, int type, int subtype,
-                                               int terrain, int approachMask);
+using FindObjectReplacement = int(__stdcall *)(int x, int y, int z, int type, int subtype, int terrain,
+                                               int approachMask);
 // Six integers per target (type, subtype, terrain, approach, weight, caller data).
 // Writes one prototype token per target; returns 0 if the batch could not be evaluated.
-using FindObjectReplacements = int(__stdcall *)(int x, int y, int z, const int *records,
-                                                int count, int *output);
+using FindObjectReplacements = int(__stdcall *)(int x, int y, int z, const int *records, int count, int *output);
 // Revalidates the token and geometry immediately before placement. See ReplacementResult.
 // A negative result MUST NOT be treated as an ordinary unsuitable candidate.
-using ReplaceObject = int(__stdcall *)(int x, int y, int z, int type, int subtype,
-                                       int terrain, int approachMask, int prototype);
+using ReplaceObject = int(__stdcall *)(int x, int y, int z, int type, int subtype, int terrain, int approachMask,
+                                       int prototype);
 
 // Strict signed 32-bit JSON integers; missing/invalid values return the supplied default.
 using ReadJsonInt = int(__stdcall *)(const char *key, int defaultValue);
@@ -107,8 +106,6 @@ using ReadJsonIntArray = int(__stdcall *)(const char *key, int *output, int capa
 
 // Record only; does not execute the callback now. undoFunction == 0 means no undo callback.
 // Replayed callbacks receive the copied payload in x1..x16. They are not saved or networked.
-using RegisterReplayEvent = int(__stdcall *)(int replayFunction, int undoFunction,
-                                            int x1, int x2, int x3, int x4);
-using RegisterReplayEventArgs = int(__stdcall *)(int replayFunction, int undoFunction,
-                                                const int *args, int argCount);
-}
+using RegisterReplayEvent = int(__stdcall *)(int replayFunction, int undoFunction, int x1, int x2, int x3, int x4);
+using RegisterReplayEventArgs = int(__stdcall *)(int replayFunction, int undoFunction, const int *args, int argCount);
+} // namespace erm_functions

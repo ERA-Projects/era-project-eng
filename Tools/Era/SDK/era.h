@@ -171,6 +171,9 @@ ERA_API void (__stdcall *RegisterHandler) (TEventHandler Handler, const char* Ev
 
 /** Triggers named event, passing custom event data of specified length to its handlers */
 ERA_API void (__stdcall *FireEvent) (const char* EventName, void* EventData, int DataSize);
+
+/** Sends a named event with custom data to a remote player (-1 for all players) */
+ERA_API int32_bool (__stdcall *FireRemoteEvent) (int PlayerId, const char* EventName, const void* EventData, int DataSize, void* Callback, void* CallbackData);
 // ===================== END EVENTS ===================== //
 
 
@@ -338,8 +341,9 @@ ERA_API void* (__stdcall *_Hook) (TPlugin plugin, void* Addr, THookHandler Handl
 void* Splice (void* OrigFunc, void* HandlerFunc, int CallingConv, int NumArgs, int* CustomParam = nullptr, void** AppliedPatch = nullptr);
 ERA_API void* (__stdcall *_Splice) (TPlugin plugin, void* OrigFunc, void* HandlerFunc, int CallingConv, int NumArgs, int* CustomParam, void** AppliedPatch);
 
-/** Writes Count bytes from Src buffer to Dst code block */
-ERA_API void (__stdcall *WriteAtCode) (int Count, void* Src, void* Dst);
+/** Writes Count bytes from Src buffer to Dst code block using the connected plugin. Returns true on success. */
+bool WriteAtCode (int Count, void* Src, void* Dst);
+ERA_API bool (__stdcall *_WriteAtCode) (TPlugin plugin, int Count, void* Src, void* Dst);
 
 /** Returns applied patch size in bytes (number of ovewritten bytes) */
 ERA_API int (__stdcall *GetAppliedPatchSize) (void* AppliedPatch);

@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "era.h"
+#include "../era.h"
 
 using namespace Era;
 
@@ -40,3 +40,4 @@ extern "C" __declspec(dllexport) BOOL APIENTRY DllMain (HINSTANCE hInst, DWORD r
 
   return true;
 };
+

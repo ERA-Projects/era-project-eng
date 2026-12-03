@@ -2,7 +2,7 @@
 #if (defined(_MSVC_LANG) && _MSVC_LANG < 201703L) || (!defined(_MSVC_LANG) && __cplusplus < 201703L)
 #error JsonOverridesSchema.hpp requires C++17; include eraJson.hpp for the compatible reader API.
 #endif
-#include "eraJson.hpp"
+#include "eraJSON.hpp"
 
 // One list drives both adapters and export. Do not expose resource/owner pointers.
 #define ERA_ARTIFACT_FIELDS(X) \
@@ -80,3 +80,4 @@ inline void ReadTownDwelling(LPCSTR &target, int town, int dwelling, bool descri
     ReadValue(target, key, alias);
 }
 } // namespace EraJS
+

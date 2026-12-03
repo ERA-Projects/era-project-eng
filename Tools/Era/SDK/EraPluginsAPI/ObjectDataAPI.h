@@ -1,6 +1,6 @@
 #pragma once
 #include "RuntimeServices.h"
-#include "../Era/JsonObjectExport.hpp"
+#include "../JSON/JsonObjectExport.hpp"
 namespace era_objects
 {
 constexpr const char *DWELLINGS = "ERA.Services.DwellingData.v1";
@@ -11,3 +11,4 @@ struct DwellingApi
     int (__stdcall *initialize)(const INT16 *, unsigned);
 };
 }
+

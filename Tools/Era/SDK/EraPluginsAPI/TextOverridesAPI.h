@@ -10,9 +10,12 @@ struct Api
 {
     unsigned structSize, version;
     // 0 missing (restore original), 1 applied, -1 invalid/allocation failure.
-    int (__stdcall *apply)(const char **slot, const char *key, const char *alias);
-    void (__stdcall *forget)(const void *base, std::size_t bytes);
-    void (__stdcall *reload)();
+    int(__stdcall *apply)(const char **slot, const char *key, const char *alias);
+    void(__stdcall *forget)(const void *base, std::size_t bytes);
+    void(__stdcall *reload)();
 };
-inline const Api *GetApi() { return era_services::Find<Api>(SERVICE); }
+inline const Api *GetApi()
+{
+    return era_services::Find<Api>(SERVICE);
 }
+} // namespace era_text

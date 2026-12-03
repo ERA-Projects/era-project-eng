@@ -1,8 +1,8 @@
 #pragma once
-#include <windows.h>
-#include <cstdint>
-#include <cstddef>
 #include "RuntimeServices.h"
+#include <cstddef>
+#include <cstdint>
+#include <windows.h>
 
 // Native Win32 C ABI. No STL or caller-owned allocations cross this boundary.
 namespace era_graphics
@@ -16,8 +16,14 @@ using FrameHandle = std::uint32_t;
 enum Result : int
 {
     // Zero means the provider is present but not ready; negative values identify a rejected request.
-    Ok = 1, NotReady = 0, InvalidArgument = -1, MissingResource = -2,
-    UnsupportedFormat = -3, InvalidFrame = -4, OutOfMemory = -5, RecursiveSource = -6
+    Ok = 1,
+    NotReady = 0,
+    InvalidArgument = -1,
+    MissingResource = -2,
+    UnsupportedFormat = -3,
+    InvalidFrame = -4,
+    OutOfMemory = -5,
+    RecursiveSource = -6
 };
 enum PaletteMode : std::uint32_t
 {
@@ -28,14 +34,17 @@ enum PaletteMode : std::uint32_t
 };
 enum Capability : std::uint32_t
 {
-    Pcx8 = 1, EraPngOverrides = 2, DefSources = 4, NativePcxPalette = 8
+    Pcx8 = 1,
+    EraPngOverrides = 2,
+    DefSources = 4,
+    NativePcxPalette = 8
 };
 
 #pragma pack(push, 4)
 struct FrameRequest
 {
     std::uint32_t structSize = sizeof(FrameRequest);
-    void *targetDef = nullptr; // Borrowed H3LoadedDef; determines size and target palette.
+    void *targetDef = nullptr;      // Borrowed H3LoadedDef; determines size and target palette.
     const char *resource = nullptr; // Null/empty creates a question-mark placeholder.
     int sourceGroup = 0;
     int sourceFrame = 0;
@@ -64,9 +73,9 @@ struct Api
     std::uint32_t structSize;
     std::uint32_t version;
     std::uint32_t capabilities;
-    int (__stdcall *isReady)();
-    int (__stdcall *createFrame)(const FrameRequest *, FrameHandle *);
-    int (__stdcall *applyFrames)(const UpdateRequest *);
+    int(__stdcall *isReady)();
+    int(__stdcall *createFrame)(const FrameRequest *, FrameHandle *);
+    int(__stdcall *applyFrames)(const UpdateRequest *);
 };
 #pragma pack(pop)
 using QueryApi = const Api *(__stdcall *)(std::uint32_t version);
@@ -76,8 +85,10 @@ using QueryApi = const Api *(__stdcall *)(std::uint32_t version);
 inline const Api *GetApi()
 {
     const Api *api = era_services::Find<Api>(SERVICE, API_VERSION);
-    return api && api->version == API_VERSION && api->structSize >= sizeof(Api) &&
-           api->isReady && api->createFrame && api->applyFrames ? api : nullptr;
+    return api && api->version == API_VERSION && api->structSize >= sizeof(Api) && api->isReady && api->createFrame &&
+                   api->applyFrames
+               ? api
+               : nullptr;
 }
 static_assert(sizeof(FrameBinding) == 12, "Graphics API v1 binding layout");
 } // namespace era_graphics

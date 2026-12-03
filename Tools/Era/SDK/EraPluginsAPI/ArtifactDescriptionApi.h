@@ -31,4 +31,4 @@ struct Api
 static_assert(sizeof(void *) == 4, "Artifact description API requires Win32");
 static_assert(sizeof(Request) == 20, "Unexpected artifact request layout");
 static_assert(sizeof(Api) == 16, "Unexpected artifact API layout");
-}
+} // namespace ArtifactDescriptionApi

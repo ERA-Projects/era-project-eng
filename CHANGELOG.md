@@ -1,3 +1,42 @@
+## ⚠️ Compatibility warning for mod authors — ERA Project 3.0.0
+
+**ERA Project 3.0.0 is in active development. All WoG objects and WoG scripts are being rewritten for this release. Mod authors who rely on them will soon need to adapt their mods to the new implementations.**
+
+### Version 2.305
+
+#### WoG — ERA Help and mod integration
+
+- Added the `ERA_HelpDialog.era` in-game help library. Open it with F1 or the main-menu Help button.
+- The library includes searchable guides and hotkeys, plus catalogues for creatures, artifacts, heroes, spells, secondary skills and towns. It shows current game data and opens detailed object cards and previews.
+- Added localized help content for ERA, WoG, Game Enhancement Mod and TrainerX. Mods can provide their own JSON guides with categories, formatted text, images, buttons, links and ERM actions.
+- Added `HelpDialogAPI.hpp` for C++ plugins. `era_help::ShowDialog` opens a help page, `ShowObject` selects an object in the library, and `ShowObjectHint` opens an object card directly as a right-click popup or modal dialog.
+
+#### Plugin SDK and APIs
+
+- Reorganized `Tools/Era/SDK` into a distributable developer kit with the plugin API headers, H3API, JSON helpers and schemas, object and WoG declarations, C++/Delphi examples, and an ERM trigger reference.
+- Added `FireRemoteEvent` to the ERA C++ API. A plugin can send a named event with custom data to one ERA peer or broadcast it to all peers with player ID `-1`.
+- Updated `WriteAtCode` to use the calling plugin context and report success. The H3API `CreateOnOffCheckbox` signature now takes a checked state and returns `H3DlgDef`; update existing calls to the new signature.
+- Included API headers for the help library and event notifications. `EventNotificationsAPI.h` describes how to enqueue a displayed message and its click text during a map session.
+
+#### WoG — interface and compatibility updates
+
+- Updated the main-menu layout logic so plugin panels use the visible fitted background image as their anchor. If that image is too small to hold a panel, the layout falls back to the native menu area.
+- Updated `ERA_LocaleManager` to 3.3.0. The language selector now opens beside its calling button, stays within the visible game window and can use the button's own frame as its background.
+- Hardened town and artifact text handling in `ERA_JsonOverrides` and Runtime Services. Extended tables are checked against their actual text counts, preventing reads past available strings and preserving the game's text when an extended entry has no override.
+- Added the `ShowCreatureExperienceDialogV1` export to `wog native dialogs.era`, allowing other plugins to open the current creature stack's experience dialog as a normal window or a right-click popup.
+- Fixed main-menu music failing to start when the menu had no active music stream. Large creature counts (10,000 and above) are now formatted correctly in hero and town status panels and creature previews.
+- Removed the `wog_HotaObjects.txt` and `wog_HotaCreatureBanks.txt` object-list files from the WoG package.
+
+#### Game Enhancement Mod
+
+- Updated `Gameplay_GameplayEnhancementPlugin.era` to 1.15.0. Town building-status indicators now run as an independent optional module and can be enabled with `gem_plugin.modules.building_hints`; it is off by default. Indicators show whether a town can build, cannot afford a building or has already built this turn, across the adventure map, town screens and kingdom overview.
+- Replaced the separate GEM help JSON files with localized `era_help_gem.json` content for the shared ERA Help library.
+
+#### ERA Scripts
+
+- Updated the option 879 capture-mills-and-gardens script to remove its persistent-object value writes while retaining its Runtime Services ownership handling.
+
+
 ### Version 2.304
 
 #### WOG:
@@ -10,10 +49,6 @@
 
 - hotfix
 
-
-## ⚠️ Compatibility warning for mod authors — ERA Project 3.0.0
-
-**ERA Project 3.0.0 is in active development. All WoG objects and WoG scripts are being rewritten for this release. Mod authors who rely on them will soon need to adapt their mods to the new implementations.**
 
 ### Version 2.302
 
