@@ -2,6 +2,27 @@
 
 **ERA Project 3.0.0 is in active development. All WoG objects and WoG scripts are being rewritten for this release. Mod authors who rely on them will soon need to adapt their mods to the new implementations.**
 
+### Version 2.306
+
+#### WoG — main-menu background and rendering
+
+- Updated `Interface_MainMenuAPI.era` to 2.5.0. Added the `era.main_menu.background.resize.enabled` option (off by default in the supplied settings). When enabled, it proportionally fits the complete image into the background canvas with a cached bicubic resize; when disabled, it preserves the image's native scale and center-crops overflow. Both modes center the image and fill uncovered areas with black.
+- Main-menu layout bounds now account for the black padding around the background canvas. Menu panels, logos and titles, as well as Assembly version labels, align with those bounds.
+- Modal dialogs over an enlarged menu canvas now shade the uncovered area around the dialog. After the dialog closes, the menu is recomposed and redrawn to prevent stale background artifacts.
+
+#### WoG — random-map settings
+
+- Updated `RMG_CustomizeObjectProperties.era` to 2.7.0. Generated subtype data now uses compact per-object-type offsets instead of reserving space up to one global maximum, reducing wasted memory for sparse subtype ranges.
+- Object previews in the random-map settings dialog now reuse images from a cache keyed by DEF name, render size and color depth. The cache is released when the dialog closes, avoiding repeated image creation.
+- Improved Patcher and HD Mod integration. RMG now preserves the shared hook chain when handling map-selection and network messages, and adds HD-specific support for a newer recognized HD_WOG build. RMG's own handlers remain active with unsupported HD builds; HD-specific features require a supported build.
+- Added a localized hover hint for the Remember Settings option. Its click handling now allows the game's native map-selection processing to continue.
+
+#### Other plugin fixes
+
+- Updated `Assembly_MainPlugin.era` to 1.14.3. Assembly version labels now follow the padded main-menu background bounds.
+- Updated `ERA_HelpDialog.era` with category-caption spacing and dialog-shadow fixes. It now connects to ERA during initialization and saves help-session settings.
+
+
 ### Version 2.305
 
 #### WoG — ERA Help and mod integration
