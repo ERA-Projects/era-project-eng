@@ -1,5 +1,5 @@
 #pragma once
-// RMG_CustomizeObjectProperties.era, API version 1. __stdcall, undecorated exports.
+// ERA_OptionsMenu.era (Options_Wogify*), API version 1. __stdcall, undecorated exports.
 // These operations select and filter rules; placement still uses RuntimeServices
 // and must pass its topology checks. They do not provide network replication.
 namespace wogification_api

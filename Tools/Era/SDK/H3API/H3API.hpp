@@ -16264,13 +16264,11 @@ namespace h3
 	protected:
 		h3unk8 _f_4E674[4];
 	public:
-		/** @brief [4E678] H3Position*/
+		INT32 viewFrame; // [4E678]
+		/** @brief [4E67C] H3Position*/
 		H3Vector<UINT32> monolithTwoWay[8];
-		/** @brief [4E6F8] H3Position*/
+		/** @brief [4E6FC] H3Position*/
 		H3Vector<UINT32> monolithOneWay[8];
-	protected:
-		h3unk8 _f_4E778[4];
-	public:
 		/** @brief [4E77C] H3Position*/
 		H3Vector<UINT32> whirlPools;
 		/** @brief [4E78C] H3Position*/
@@ -17425,11 +17423,11 @@ namespace h3
 
 	protected:
 		/** @ brief [v00]*/
-		_H3API_ virtual H3BaseDlg* vDestroy() = 0;
+		_H3API_ virtual H3BaseDlg* vDestroy(UINT32 flags = 0) = 0;
 		/** @ brief [v04]*/
 		_H3API_ virtual INT        vShow(INT zorder, BOOL8 draw) = 0;
 		/** @ brief [v08]*/
-		_H3API_ virtual INT        vHide(BOOL8 redrawScreen) = 0;
+		_H3API_ virtual VOID       vHide(BOOL8 redrawScreen) = 0;
 		/** @ brief [v0C]*/
 		_H3API_ virtual INT        vPreProcess(H3Msg& msg) = 0;
 		/** @ brief [v10] always seems to be nullsub*/
@@ -17437,11 +17435,11 @@ namespace h3
 		/** @ brief [v14]*/
 		_H3API_ virtual BOOL8      vRedraw(BOOL8 redrawScreen, INT32 minItemId, INT32 maxItemId) = 0;
 		/** @ brief [v18]*/
-		_H3API_ virtual INT        vShowAndRun(BOOL8 fadeIn) = 0;
+		_H3API_ virtual VOID       vShowAndRun(BOOL8 fadeIn) = 0;
 		/** @ brief [v1C]*/
-		_H3API_ virtual INT        vInitiateItems() = 0;
+		_H3API_ virtual VOID       vInitiateItems() = 0;
 		/** @ brief [v20]*/
-		_H3API_ virtual INT        vActivateItems(BOOL8 increase) = 0;
+		_H3API_ virtual VOID       vActivateItems(BOOL8 increase) = 0;
 
 		/** @ brief [04]*/
 		INT32                zOrder;
@@ -17616,7 +17614,7 @@ namespace h3
 	 */
 	struct _H3API_NOVTABLE_ H3ExtendedDlg : H3BaseDlg
 	{
-		_H3API_SIZE_(0x4C); // same as H3BasicDlg
+		_H3API_SIZE_(0x50);
 		_H3API_VTABLE_(0x643CF8);
 		_H3API_CTOR_DTOR_(0x5FFC00, 0x5FF040); // dtor jump from virtual table, shared with H3BasicDlg
 	protected:
@@ -17630,6 +17628,9 @@ namespace h3
 		_H3API_ virtual BOOL8 vOnLeftClick(INT32 id, BOOL8& closeDialog) = 0;
 		/** @ brief [v34]*/
 		_H3API_ virtual H3DlgTextPcx* vGetStatusBar() = 0;
+
+		/** @ brief [4C]*/
+		INT32 lastHintShowed;
 	public:
 		_H3API_ H3ExtendedDlg(INT x, INT y, INT w, INT h);
 	};
@@ -17680,15 +17681,15 @@ namespace h3
 		/** @brief [68]*/
 		h3unk32               topTownSlotIndex;
 		/** @brief [6C]*/
-		h3unk8                _f_6C;
+		BOOL8                 animateInBackground;
 		/** @brief [70]*/
 		H3DlgPcx*             heroPcx[5];
-		/** @brief [84] maybe towns?*/
+		/** @brief [84] Hero selection indicators */
 		H3DlgPcx*             heroPcx2[5];
 		/** @brief [98] hero or town panel in bottom right*/
 		H3DlgBasePanel*       panel;
 		/** @brief [9C]*/
-		h3unk32               _f_9C;
+		PVOID                 forceFeedbackEnclosure;
 	};
 	_H3API_ASSERT_SIZE_(H3AdventureMgrDlg);
 
@@ -17712,13 +17713,7 @@ namespace h3
 		_H3API_VTABLE_(0x64235C);
 	protected:
 		/** @brief [v00]*/
-		_H3API_ virtual H3DlgBasePanel* vDestroy(BOOL8 deallocate) = 0;
-		/** @brief [v04]*/
-		_H3API_ virtual VOID            vFunc04(INT unknown) = 0;
-		/** @brief [v08]*/
-		_H3API_ virtual VOID            vFunc08(INT unknown1, INT unknown2) = 0;
-		/** @brief [v0C]*/
-		_H3API_ virtual VOID            vDrawToWindow() = 0;
+		_H3API_ virtual H3DlgBasePanel* vDestroy(UINT32 flags) = 0;
 
 		/** @brief [04]*/
 		INT32                x;
@@ -17733,9 +17728,9 @@ namespace h3
 		/** @brief [24]*/
 		H3BaseDlg*           parent;
 		/** @brief [28]*/
-		INT32                largestId;
-		/** @brief [2C]*/
 		INT32                smallestId;
+		/** @brief [2C]*/
+		INT32                largestId;
 		/** @brief [30]*/
 		H3LoadedPcx16*       backupPcx;
 
@@ -17777,16 +17772,18 @@ namespace h3
 	{
 		_H3API_SIZE_(0x8C);
 	protected:
-		h3unk32               _f_4C;
+		/** @brief [4C]*/
+		H3DlgEdit* chatEdit;
 		/** @brief [50]*/
-		H3DlgEdit*            editText;
+		H3DlgText*            chatText;
 		/** @brief [54]*/
 		H3Vector<H3String*>   combatText;
 		/** @brief [64]*/
-		UINT                  lastTimeStamp;
-		h3unk32               _f_68;
+		INT32                 recentMessageLines;
+		/** @brief [68]*/
+		INT32                 combatMessageStart;
 		/** @brief [6C]*/
-		UINT                  timeHint;
+		UINT                  combatMessageTime;
 	public:
 		/** @brief [70]*/
 		H3CombatBottomPanel*  bottomPanel;
@@ -17812,6 +17809,11 @@ namespace h3
 	{
 		_H3API_SIZE_(0x40);
 	protected:
+		// type_combat_sub_window extends TSubWindow with these three methods.
+		_H3API_ virtual VOID vSetRollover(LPCSTR text) = 0;                    // [v04]
+		_H3API_ virtual VOID vSetRolloverButtons(INT32 start, INT32 count) = 0; // [v08]
+		_H3API_ virtual VOID vDisableAllButtons() = 0;                          // [v0C]
+
 		H3DlgTextPcx*      commentBar;  /**< @brief [34]*/
 		H3DlgCustomButton* commentUp;   /**< @brief [38]*/
 		H3DlgCustomButton* commentDown; /**< @brief [3C]*/
@@ -17832,7 +17834,7 @@ namespace h3
 		H3DlgDef*  morale;      /**< @brief [4C]*/
 		H3DlgDef*  luck;        /**< @brief [50]*/
 		H3DlgText* spellPoints; /**< @brief [54]*/
-		BOOL8      needsRedraw; /**< @brief [58]*/
+		BOOL8      shown;       /**< @brief [58]*/
 	public:
 	};
 	_H3API_ASSERT_SIZE_(H3CombatHeroPanel);
@@ -17852,8 +17854,8 @@ namespace h3
 		H3DlgText* numberAlive;   /**< @brief [54]*/
 		H3DlgDef*  spells[3];     /**< @brief [58]*/
 		H3DlgText* noActiveSpell; /**< @brief [64]*/
-		BOOL8      needsRedraw;   /**< @brief [68]*/
-		INT32      type;          /**< @brief [6C] 1 or 2 ?*/
+		BOOL8      shown;       /**< @brief [68]*/
+		INT32      viewLevel;   /**< @brief [6C]*/
 	public:
 
 	};
@@ -17887,9 +17889,6 @@ namespace h3
 	protected:
 		/** @ brief [v38]*/
 		_H3API_ virtual INT vEndDialogOnTimeExpired(H3Msg& msg) = 0;
-
-		/** @ brief [4C]*/
-		INT32 lastHintShowed;
 		/** @ brief [50]*/
 		INT32 exitCommand;
 		/** @ brief [54]*/
@@ -17898,7 +17897,7 @@ namespace h3
 		INT32 resultItemId;
 	public:
 		/** @ brief [5C]*/
-		BOOL8 networkGame;
+		BOOL8 wasInPopup;
 	public:
 		_H3API_ H3NetworkDlg(INT x, INT y, INT w, INT h);
 	};
@@ -17969,11 +17968,11 @@ namespace h3
 	protected:
 
 		/** @ brief [v00]*/
-		_H3API_ virtual H3Dlg* vDestroy() override;
+		_H3API_ virtual H3Dlg* vDestroy(UINT32 flags = 0) override;
 		/** @ brief [v04]*/
 		_H3API_ virtual INT vShow(INT zorder, BOOL8 draw) override;
 		/** @ brief [v08]*/
-		_H3API_ virtual INT vHide(BOOL8 redrawScreen) override;
+		_H3API_ virtual VOID vHide(BOOL8 redrawScreen) override;
 		/** @ brief [v0C]*/
 		_H3API_ virtual INT vPreProcess(H3Msg& msg) override;
 		/** @ brief [v10] always seems to be nullsub*/
@@ -17981,11 +17980,11 @@ namespace h3
 		/** @ brief [v14]*/
 		_H3API_ virtual BOOL8 vRedraw(BOOL8 redrawScreen, INT32 minItemId, INT32 maxItemId) override;
 		/** @ brief [v18]*/
-		_H3API_ virtual INT vShowAndRun(BOOL8 fadeIn) override;
+		_H3API_ virtual VOID vShowAndRun(BOOL8 fadeIn) override;
 		/** @ brief [v1C]*/
-		_H3API_ virtual INT vInitiateItems() override;
+		_H3API_ virtual VOID vInitiateItems() override;
 		/** @ brief [v20]*/
-		_H3API_ virtual INT vActivateItems(BOOL8 increase) override;
+		_H3API_ virtual VOID vActivateItems(BOOL8 increase) override;
 		/** @ brief [v24]*/
 		_H3API_ virtual INT vDialogProc(H3Msg& msg) override;
 		/** @ brief [v28]*/
@@ -18036,6 +18035,7 @@ namespace h3
 			BOOL makeBackground = TRUE, INT32 colorIndex = IntAt(0x69CCF4));
 		_H3API_ ~H3Dlg();
 		_H3API_ VOID  PlaceAtMouse();
+		_H3API_ VOID  CenterAtMouse();
 		_H3API_ VOID  Start();
 		_H3API_ VOID  Stop();
 		_H3API_ VOID  RMB_Show();
@@ -18571,7 +18571,7 @@ namespace h3
 	{
 		_H3API_SIZE_(0x44);
 		_H3API_GET_INFO_(0x405F27 + 1, H3ScreenChat);
-		_H3API_CTOR_DTOR_(0x5525C4, 0x552640);
+		_H3API_CTOR_DTOR_(0x5525C0, 0x552640); // global initializer, uses the fixed instance at 0x69D800
 
 		struct ChatEntry
 		{
@@ -19092,23 +19092,22 @@ namespace h3
 	public:
 		/** @brief [3C] */
 		BOOL8 showFPS;
+		BOOL8 debugViewAll;
 	protected:
-		h3unk32 _f_040;
+		h3unk8 _f_03E[2];
+	public:
+		INT32 adventureCommand;
 	public:
 		/** @brief [44] */
 		H3AdventureMgrDlg* dlg;
 		/** @brief [48] [x][y][z] array storing id of frame to be drawn*/
 		UINT16* arrowPathFrames;
-	protected:
-		h3unk8 _f_04C[4];
-	public:
-		/** @brief [50] for complete calculation of tile movements*/
+		BOOL32 showRoute; // [4C]
+		/** @brief [50] Movement search has valid seed data. */
 		BOOL movementCalculated;
-		/** @brief [54] for partial calculation of tile movements*/
+		/** @brief [54] Movement search is fully seeded*/
 		BOOL movementCalculated1;
-	protected:
-		h3unk8 _f_058[4];
-	public:
+		INT32 lastTerrain; // [58]
 		/** @brief [5C] pointer to H3Main's mainSetup*/
 		H3MainSetup* map;
 		/** @brief [60] */
@@ -19303,10 +19302,18 @@ namespace h3
 		INT32 actionTarget;
 		/** @brief [48] */
 		INT32 actionParameter2;
-		/** @brief [4C] */
-		INT8 accessibleSquares[187];
-		/** @brief [107] */
-		eCombatSquareAccess accessibleSquares2[187];
+		/** @brief [4C] Previous grid shading, copied from +107 after drawing (0x49384C). */
+		union
+		{
+			INT8 accessibleSquares[187];
+			UINT8 previousGridShade[187];
+		};
+		/** @brief [107] Current grid shading used by DrawGrid. */
+		union
+		{
+			eCombatSquareAccess accessibleSquares2[187];
+			UINT8 currentGridShade[187];
+		};
 		/** @brief [1C4] */
 		H3CombatSquare squares[187];
 		/** @brief [5394] */
@@ -19319,17 +19326,24 @@ namespace h3
 		/** @brief [53A4] */
 		INT32 siegeKind;
 		/** @brief [53A8] */
-		INT32 hasMoat;
+		BOOL8 hasMoat;
+		/** @brief [53A9] Fortress moat, set separately at 0x463793. */
+		BOOL8 wideMoat;
 	protected:
-		h3unk8 _f_53AC[4];
+		h3unk8 _f_53AA[2];
 	public:
+		/** @brief [53AC] */
+		H3LoadedPcx16* preGridBuffer;
 		/** @brief [53B0] */
 		H3LoadedPcx16* drawBuffer;
-	protected:
-		h3unk8 _f_53B4[4];
-	public:
+		/** @brief [53B4] */
+		H3LoadedPcx16* mouseBackground;
 		/** @brief [53B8] */
-		BOOL doNotDrawShade;
+		union
+		{
+			BOOL doNotDrawShade;
+			BOOL backgroundDrawn; // 0x493880, 0x493A0F
+		};
 		/** @brief [53BC] H3MapItem where combat is taking place*/
 		H3MapItem* mapitem;
 		/** @brief [53C0] special terrain type used*/
@@ -19412,8 +19426,21 @@ namespace h3
 		INT32 currentActiveSide;
 		/** @brief [132C4] */
 		INT32 autoCombat;
-		/** @brief [132C8] */
-		H3CombatCreature* activeStack;
+		/** @brief [132C8] Visual selection cache; use GetCurrentStack() for gameplay. */
+		H3CombatCreature* currentDrawnStack;
+
+        // The native drawing cache above may be null/stale during combat actions.
+        // Gameplay selects the slot by its own side, not currentActiveSide (Hypnotize).
+        const H3CombatCreature* GetCurrentStack() const
+        {
+            if (currentMonSide < 0 || currentMonSide >= 2 || currentMonIndex < 0 || currentMonIndex >= 21)
+                return nullptr;
+            return &stacks[currentMonSide][currentMonIndex];
+        }
+        H3CombatCreature* GetCurrentStack()
+        {
+            return const_cast<H3CombatCreature*>(static_cast<const H3CombatManager*>(this)->GetCurrentStack());
+        }
 		/** @brief [132CC] */
 		INT8 blueHighlight;
 		/** @brief [132D0] */
@@ -19708,12 +19735,21 @@ namespace h3
 	{
 		_H3API_SIZE_(0x960);
 		_H3API_VTABLE_(0x63FE10);
-		_H3API_GET_INFO_(0x6992D4, H3InputManager);
+		_H3API_GET_INFO_(0x699530, H3InputManager);
 
 		struct InputMessages
 		{
 			UINT message;
-			h3unk8 f_4[28]; // contents vary
+			union
+			{
+				h3unk8 f_4[28];
+				struct
+				{
+					INT32 codeX, codeY, qualifier;
+					INT32 mouseX, mouseY, extra;
+					H3BaseDlg* window;
+				};
+			};
 		}
 		/** @brief [38] see 0x4EC6B8 */
 		messages[64];
@@ -19723,15 +19759,14 @@ namespace h3
 		INT32 nextMessage;
 		BOOL32  addingMessage;
 
-	protected:
-		h3unk8  _f_844[260];
-		h3unk32 _f_948;
-		h3unk32 _f_94C;
-		h3unk32 _f_950;
-		h3unk32 _f_954;
-		h3unk32 _f_958;
-		h3unk32 _f_95C;
-	public:
+		BOOL32 mouseInstalled;      // [844]
+		INT16 scanCodeTable[128];   // [848]
+		BOOL32 keyboardInstalled;   // [948]
+		INT32 keyboardFilter;       // [94C]
+		INT32 keyCodeType;          // [950]
+		INT32 extendFlag;           // [954]
+		INT32 currentWidgetId;      // [958]
+		H3BaseDlg* previousDialog;  // [95C]
 		_H3API_ InputMessages& GetCurrentMessage();
 		/** @brief Adds a MC_MOUSE_OVER message to the message queue based on current position*/
 		_H3API_ VOID AddMouseOverMessage();
@@ -19761,9 +19796,8 @@ namespace h3
 		_H3API_VTABLE_(0x640038);
 		_H3API_GET_INFO_(0x6992B0, H3MouseManager);
 
-	protected:
-		h3unk8 _f_38[20];
-	public:
+		BOOL32 lockCursor; // [38]
+		RECT lastDraw;     // [3C]
 		/* @brief [4C] H3MouseCursorType @ 0x67FF88*/
 		INT32 cursorType;
 		/* @brief [50]*/
@@ -19913,32 +19947,40 @@ namespace h3
 		_H3API_VTABLE_(0x63FE68);
 		_H3API_GET_INFO_(0x699414, H3SoundManager);
 
-	protected:
-		/** @brief [38]*/
+		/** @brief [38] */
 		UINT32 mssHandle;
-	public:
-		/** @brief [3C]*/
-		DWORD driver;
-	protected:
-		/** @brief [40]*/
-		HANDLE hSamples[15];
-		/** @brief [7C]*/
-		INT32 sampleNum;
-		/** @brief [80]*/
+		/** @brief [3C] */
+		union
+		{
+			PVOID digitalDriver;
+			DWORD driver;
+		};
+		/** @brief [40] */
+		INT32 samplesEnabled;
+		/** @brief [44] 0x599D34 limits allocation to 12 samples. */
+		PVOID sampleHandles[12];
+		h3unk32 _f_74[2];
+		/** @brief [7C] */
+		INT32 sampleCount;
+		/** @brief [80] */
 		INT32 currentTerrainMusic;
-	public:
-		/** @brief [84]*/
-		BOOL32 clickSoundVar;
-	protected:
-		/** @brief [88]*/
-		BOOL32 bChangeSounds;
-		/** @brief [8C]*/
-		BOOL32 MP3Playing;
-		/** @brief [90] Initialized at 0x599A98 */
-		_RTL_CRITICAL_SECTION section_sound_call;
-		_RTL_CRITICAL_SECTION section_MP3_change;
-		_RTL_CRITICAL_SECTION section_MP3_name_change;
-	public:
+		/** @brief [84] */
+		union
+		{
+			BOOL32 playSounds;
+			BOOL32 clickSoundVar;
+		};
+		/** @brief [88] */
+		BOOL32 changeSounds;
+		/** @brief [8C] Byte access at 0x599A77 and 0x59ACCF. */
+		BOOL8 mp3Playing;
+		h3unk8 _f_8D[3];
+		/** @brief [90] */
+		_RTL_CRITICAL_SECTION soundCallSection;
+		/** @brief [A8] */
+		_RTL_CRITICAL_SECTION mp3ChangeSection;
+		/** @brief [C0] */
+		_RTL_CRITICAL_SECTION mp3NameChangeSection;
 		_H3API_ VOID ClickSound(); // modeled after sub_00456540
 		_H3API_ VOID Play(H3WavFile* wav);
 		_H3API_ VOID Play(LPCSTR wav_name);
@@ -20010,7 +20052,11 @@ namespace h3
 		/** @brief [5C]*/
 		BOOL8 twoHumansTrade;
 		/** @brief [5D]*/
-		BOOL8 samePlayer;
+		union
+		{
+			BOOL8 samePlayer; // Legacy name. Also true outside network trades.
+			BOOL8 givingToAlly; // 0x5AE889, 0x5AE8E4
+		};
 	protected:
 		h3unk32 directPlayOffset_F0_60;
 		h3unk32 object_10h_vt_642468_f_64;
@@ -20084,9 +20130,8 @@ namespace h3
 		H3GarrisonInterface* top;
 		/** @brief [120] */
 		H3GarrisonInterface* bottom;
-	protected:
-		h3unk8 _f_124[8];
-	public:
+		H3GarrisonInterface* currentStrip; // [124]
+		INT32 currentIndex;                // [128]
 		/** @brief [12C] source page*/
 		H3GarrisonInterface* source;
 		/** @brief [130] number of source stack*/
@@ -20096,12 +20141,22 @@ namespace h3
 		/** @brief [138] number of recipient page*/
 		INT32 recipientPageStack;
 	protected:
-		h3unk8 _f_13C[100];
+		h3unk8 _f_13C[8];
 	public:
-		/** @brief [1A0] what can be built in the construction screen of the city*/
-		H3BuildingsBitfield buildings;
+		CHAR townText[0x50]; // [144]
+		INT32 lastHover;     // [194]
+		INT32 lastQualifier; // [198]
+		INT32 command;       // [19C]
+		/** @brief [1A0] Buildings affordable in the town hall (0x461390). */
+		union
+		{
+			H3BuildingsBitfield buildings;
+			H3BuildingsBitfield canBuyMask;
+		};
+		/** @brief [1A8] Construction eligibility before checking cost (0x46130A). */
+		H3BuildingsBitfield canBuildMask;
 	protected:
-		h3unk32 _f_1A8[9];
+		h3unk32 _f_1B0[7];
 	public:
 		/** @brief [1CC] index of each of the dwellings, 0..6 unupgraded, 7..13 upgraded*/
 		UINT8 dwellingIndexes[7];
@@ -20140,19 +20195,21 @@ namespace h3
 		H3LoadedPcx16* screenPcx16;
 	protected:
 		h3unk32 _f_44;
-		/** @brief [48] */
-		BOOL8 mouseTurnedOff;
 	public:
+		/** @brief [48] */
+		union
+		{
+			BOOL8 mouseTurnedOff;
+			BOOL8 waitingForFadeIn;
+		};
 		/** @brief [4C]*/
 		H3LoadedPcx16* backupScreen;
 		/** @brief [50]*/
 		H3BaseDlg* firstDlg;
 		/** @brief [54]*/
 		H3BaseDlg* lastDlg;
-	protected:
-		h3unk32 _f_58;
-		h3unk32 _f_5C;
-	public:
+		H3BaseDlg* lastActiveDialog; // [58]
+		H3BaseDlg* activeDialog;     // [5C]
 		VOID H3Redraw(INT32 x, INT32 y, INT32 dx, INT32 dy);
 		INT32 ClickedItemID() const;
 		VOID SetClickedItemId(INT32 id);
@@ -20868,9 +20925,9 @@ namespace h3
 	protected:
 
 		/**< @ brief [v00]*/
-		_H3API_ virtual H3DlgItem* vDestroy(BOOL8 deallocate) = 0;
-		/**< @ brief [v04]*/
-		_H3API_ virtual BOOL       vInitiate(INT16 zorder, H3BaseDlg* parent) = 0;
+		_H3API_ virtual H3DlgItem* vDestroy(UINT32 flags) = 0;
+		/**< @ brief [v04] zero on success, see 0x5FF2A3*/
+		_H3API_ virtual INT        vInitiate(INT32 zorder, H3BaseDlg* parent) = 0;
 		/** @ brief [v08]*/
 		_H3API_ virtual INT        vProcessMsg(H3Msg& msg) = 0;
 		/** @ brief [v0C] no action except H3DlgPcx*/
@@ -20891,8 +20948,8 @@ namespace h3
 		_H3API_ virtual VOID       vGetFocus() = 0;
 		/** @ brief [v2C]*/
 		_H3API_ virtual VOID       vLoseFocus() = 0;
-		/** @ brief [v30]*/
-		_H3API_ virtual VOID       vNullsub(INT unknown) const = 0;
+		/** @ brief [v30] Called when the sleep counter crosses zero (0x5FFBDC, 0x5FFBEB). */
+		_H3API_ virtual VOID       vOnSleep(BOOL8 sleeping) = 0;
 
 		/** @ brief [04]*/
 		H3BaseDlg*    parent;
@@ -20901,7 +20958,7 @@ namespace h3
 		/** @ brief [0C]*/
 		H3DlgItem*    previousDlgItem;
 		/** @ brief [10]*/
-		UINT16        id;
+		INT16         id;
 		/** @ brief [12]*/
 		INT16         zOrder;
 		/** @ brief [14] eType*/
@@ -20913,9 +20970,9 @@ namespace h3
 		/** @ brief [1A]*/
 		INT16         yPos;
 		/** @ brief [1C]*/
-		UINT16        widthItem;
+		INT16         widthItem;
 		/** @ brief [1E]*/
-		UINT16        heightItem;
+		INT16         heightItem;
 		/** @ brief [20]*/
 		LPCSTR        hint;
 		/** @ brief [24]*/
@@ -20954,6 +21011,7 @@ namespace h3
 		_H3API_ H3DlgItem* Show();
 		_H3API_ VOID       Shade();
 		_H3API_ VOID       UnShade();
+		_H3API_ VOID       SetShaded(BOOL shaded);
 		_H3API_ H3DlgItem* Activate();   // allows processing of H3Msg
 		_H3API_ H3DlgItem* DeActivate(); // prevents processing of H3Msg
 		_H3API_ BOOL       IsVisible() const;
@@ -21014,9 +21072,9 @@ namespace h3
 		/** @brief [38]*/
 		INT32           defFrameOnClick;
 		/** @brief [3C]*/
-		INT32           mirror;
+		INT32           disabledFrame;
 		/** @brief [40]*/
-		h3unk32         _f_40;
+		INT32           highlightedFrame;
 		/** @brief [44]*/
 		BOOL8           closeDialog;
 		/** @brief [48] more than one hotkey can be associated*/
@@ -21132,12 +21190,12 @@ namespace h3
 		INT32        defFrame;
 		/** @ brief [38] */
 		INT32        defGroup;
-		/** @ brief [3C]*/
-		INT32        mirror;
-		/** @ brief [40]*/
-		INT32        _f_40;
-		/** @ brief [44]*/
-		BOOL8        closeDialog;
+		/** @brief [3C]*/
+		BOOL8        mirror;
+		/** @brief [40]*/
+		INT32        postPostWalkSequence;
+		/** @brief [44]*/
+		UINT16       backgroundColor;
 	public:
 
 		_H3API_ static H3DlgDef* Create(INT32 x, INT32 y, INT32 width,
@@ -21221,15 +21279,15 @@ namespace h3
 		_H3API_CTOR_DTOR_(0x5BACD0, -1);
 	protected:
 		/** @brief [v38]*/
-		_H3API_ virtual VOID  vSetFocus(BOOL8 focused) const = 0;
+		_H3API_ virtual VOID  vSetFocus(BOOL8 focused) = 0;
 		/** @brief [v3C]*/
 		_H3API_ virtual INT   vProcessKey(H3Msg &msg) = 0;
 		/** @brief [v40]*/
 		_H3API_ virtual BOOL8 vIsTabEscEnter(H3Msg &msg) const = 0;
 		/** @brief [v44]*/
-		_H3API_ virtual VOID  vLoadPcx16Special(BOOL8 redraw) const = 0;
+		_H3API_ virtual VOID  vSetAutoDraw(BOOL8 enabled) = 0;
 		/** @brief [v48]*/
-		_H3API_ virtual VOID  vPcx16FromBuffer() const = 0;
+		_H3API_ virtual VOID  vSaveBackground() const = 0;
 
 	protected:
 		/** @brief [50]*/
@@ -21249,15 +21307,15 @@ namespace h3
 		/** @brief [62]*/
 		UINT16         fieldY;
 		/** @brief [64]*/
-		INT16          _f_64;
+		INT16          maxLines;
 		/** @brief [66]*/
-		INT16          hasBorder;
+		INT16          attributes;
 		/** @brief [68]*/
-		INT16          _f_68;
+		INT16          inputType;
 		/** @brief [6A]*/
-		INT16          _f_6A;
+		INT16          displayOffset;
 		/** @brief [6C]*/
-		h3unk          _f_6C;
+		INT8           cursorFlashOn;
 		/** @brief [6D]*/
 		BOOL8          focused;
 	public:
@@ -21540,13 +21598,13 @@ namespace h3
 		_H3API_CTOR_DTOR_(0x5963C0, -1);
 	protected:
 		/** @brief [v34]*/
-		_H3API_ virtual VOID vSetTickCount(INT tick) const = 0;
+		_H3API_ virtual VOID vSetTickCount(INT count) const = 0;
 		/** @brief [v38]*/
-		_H3API_ virtual VOID vChangeTickPosition(INT change) = 0;
-		/** @brief [v3C]*/
-		_H3API_ virtual VOID vDecreaseTickPosition(INT change) = 0;
+		_H3API_ virtual VOID vChangeTickPosition(INT index) = 0;
+		/** @brief [v3C] Change the tick count and reapply the current position. */
+		_H3API_ virtual VOID vUpdateTickCount(INT count) = 0;
 		/** @brief [v40]*/
-		_H3API_ virtual VOID vScrollCallOwner() const = 0;
+		_H3API_ virtual VOID vScrollCallOwner() = 0;
 
 	protected:
 		/** @brief [30]*/
@@ -21570,14 +21628,16 @@ namespace h3
 		/** @brief [54]*/
 		INT32               btnSize2;
 		/** @brief [58]*/
-		h3unk32             _f_58;
+		INT16               clickX;
+		/** @brief [5A]*/
+		INT16               clickY;
 	public:
 		/** @brief [5C]*/
 		BOOL8               catchKeys;
 		/** @brief [5D]*/
-		BOOL8               focused;
+		BOOL8               scrolling;
 		/** @brief [60]*/
-		h3unk32             _f_60;
+		INT32               lastFocus;
 		/** @brief [64]*/
 		H3DlgScrollbar_proc callBack;
 
@@ -34225,12 +34285,12 @@ namespace h3
 	}
 	_H3API_ H3DlgItem* H3BaseDlg::AddItem(H3DlgItem* item, BOOL initiate /*= TRUE*/)
 	{
+		if (!item)
+			return nullptr;
 		dlgItems += item;
-
 		if (initiate)
-			return THISCALL_3(H3DlgItem*, 0x5FF270, this, item, -1); // LoadItem
-		else
-			return item;
+			THISCALL_3(VOID, 0x5FF270, this, item, -1);
+		return item;
 	}
 	_H3API_ H3DlgDef* H3BaseDlg::GetDef(UINT16 id) const
 	{
@@ -34309,7 +34369,7 @@ namespace h3
 	}
 	_H3API_ H3DlgItem* H3BaseDlg::GetH3DlgItem(UINT16 id)
 	{
-		return THISCALL_2(H3DlgItem*, 0x5FF5B0, this, id);
+		return THISCALL_2(H3DlgItem*, 0x5FF5B0, this, static_cast<INT16>(id));
 	}
 	_H3API_ VOID H3BaseDlg::RedrawItem(UINT16 itemID)
 	{
@@ -34565,7 +34625,7 @@ namespace h3
 		return sc;
 	}
 	_H3API_ H3ExtendedDlg::H3ExtendedDlg(INT x, INT y, INT w, INT h) :
-		H3BaseDlg(x, y, w, h)
+		H3BaseDlg(x, y, w, h), lastHintShowed(-1)
 	{
 	}
 } /* namespace h3 */
@@ -34592,9 +34652,12 @@ namespace h3
 	}
 	_H3API_ H3DlgItem* H3DlgBasePanel::AddItem(H3DlgItem* item)
 	{
+		if (!item)
+			return nullptr;
 		item->HideDeactivate();
 		items += item;
-		return THISCALL_3(H3DlgItem*, 0x5AA7B0, this, item, -1);
+		THISCALL_3(VOID, 0x5AA7B0, this, item, -1);
+		return item;
 	}
 	_H3API_ VOID H3DlgBasePanel::Redraw()
 	{
@@ -34689,8 +34752,8 @@ namespace h3
 namespace h3
 {
 	_H3API_ H3NetworkDlg::H3NetworkDlg(INT x, INT y, INT w, INT h) :
-		H3ExtendedDlg(x, y, w, h), lastHintShowed(-1),
-		exitCommand(512), exitSubtype(10), resultItemId(30721), networkGame(FALSE)
+		H3ExtendedDlg(x, y, w, h),
+		exitCommand(512), exitSubtype(10), resultItemId(30721), wasInPopup(FALSE)
 	{
 		struct unkNetwork
 		{
@@ -34703,7 +34766,7 @@ namespace h3
 			if (net->data)
 			{
 				if (net->data[4])
-					networkGame = TRUE;
+					wasInPopup = TRUE;
 				net->data[4] = 1;
 			}
 		}
@@ -34744,8 +34807,14 @@ namespace h3
 		THISCALL_1(VOID, 0x5FFAD0, this); // destroy all dlg items
 		if (background)
 			this->background->Destroy(); // destroy background
-		vDestroy();
+		vDestroy(0);
 		STDCALL_0(VOID, 0x597B50); // resume video animation
+	}
+	_H3API_ VOID H3Dlg::CenterAtMouse()
+	{
+		H3POINT p = H3POINT::GetCursorPosition();
+		xDlg = Clamp(0, p.x - (widthDlg >>1 ), H3GameWidth::Get() - widthDlg - 200);  // 200 is width of adventure bar on right
+		yDlg = Clamp(0, p.y - (heightDlg >>1 ), H3GameHeight::Get() - heightDlg - 48); // 48 is height of resource bar on bottom
 	}
 	_H3API_ VOID H3Dlg::PlaceAtMouse()
 	{
@@ -34799,6 +34868,7 @@ namespace h3
 			FrameRegion(x, y, w, h, statusBar, colorIndex, is_blue);
 
 		bg->SetPcx(pcx);
+		pcx->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 		return TRUE;
 	}
@@ -34824,6 +34894,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34846,6 +34917,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34869,19 +34941,23 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
 	}
 	_H3API_ BOOL H3Dlg::AddBackground(H3LoadedDef* def, INT group, INT frame)
 	{
-		if (background || !def || def->groupsCount < group || !def->activeGroups[group])
+		if (background || !def || group < 0 || group >= def->groupsCount || frame < 0 ||
+			!def->activeGroups || !def->activeGroups[group] || !def->groups)
 			return FALSE;
 		H3LoadedDef::DefGroup* grp = def->groups[group];
-		if (grp->count < frame)
+		if (!grp || frame >= grp->count || !grp->frames)
 			return FALSE;
 
 		H3DefFrame* fr = grp->frames[frame];
+		if (!fr)
+			return FALSE;
 
 		background = H3LoadedPcx16::Create(h3_NullString, fr->frameWidth, fr->frameHeight);
 		if (!background)
@@ -34897,6 +34973,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34909,18 +34986,18 @@ namespace h3
 	{
 		enableDoubleClick = state;
 	}
-	_H3API_ H3Dlg* H3Dlg::vDestroy()
+	_H3API_ H3Dlg* H3Dlg::vDestroy(UINT32 flags)
 	{
-		THISCALL_1(VOID, 0x41B080, this);
-		return this;
+		// Native deleting destructor: bit 0 requests deallocation, retn 4.
+		return THISCALL_2(H3Dlg*, 0x41B040, this, flags);
 	}
 	_H3API_ INT H3Dlg::vShow(INT zorder, BOOL8 draw)
 	{
 		return THISCALL_3(INT, 0x5FF0A0, this, zorder, draw);
 	}
-	_H3API_ INT H3Dlg::vHide(BOOL8 redrawScreen)
+	_H3API_ VOID H3Dlg::vHide(BOOL8 redrawScreen)
 	{
-		return THISCALL_2(INT, 0x5FF220, this, redrawScreen);
+		THISCALL_2(VOID, 0x5FF220, this, redrawScreen);
 	}
 	_H3API_ INT H3Dlg::vPreProcess(H3Msg& msg)
 	{
@@ -34933,17 +35010,17 @@ namespace h3
 	{
 		return THISCALL_4(BOOL8, 0x5FF5E0, this, redrawScreen, minItemId, maxItemId);
 	}
-	_H3API_ INT H3Dlg::vShowAndRun(BOOL8 fadeIn)
+	_H3API_ VOID H3Dlg::vShowAndRun(BOOL8 fadeIn)
 	{
-		return THISCALL_2(INT, 0x5FFA20, this, fadeIn);
+		THISCALL_2(VOID, 0x5FFA20, this, fadeIn);
 	}
-	_H3API_ INT H3Dlg::vInitiateItems()
+	_H3API_ VOID H3Dlg::vInitiateItems()
 	{
-		return THISCALL_1(INT, 0x5FFB30, this);
+		THISCALL_1(VOID, 0x5FFB30, this);
 	}
-	_H3API_ INT H3Dlg::vActivateItems(BOOL8 increase)
+	_H3API_ VOID H3Dlg::vActivateItems(BOOL8 increase)
 	{
-		return THISCALL_2(INT, 0x5FFBB0, this, increase);
+		THISCALL_2(VOID, 0x5FFBB0, this, increase);
 	}
 	_H3API_ BOOL8 H3Dlg::vOnMouseMove(INT32 x, INT32 y)
 	{
@@ -36102,14 +36179,14 @@ namespace h3
 {
 	_H3API_ VOID H3SoundManager::ClickSound()
 	{
-		BOOL32 backup = clickSoundVar;
-		clickSoundVar = 1;
+		BOOL32 backup = playSounds;
+		playSounds = 1;
 		H3WavFile* button_wav = H3ButtonWav::Get();
 		button_wav->spinCount = 64;
 		button_wav->debugInfo = PRTL_CRITICAL_SECTION_DEBUG(1);
 		button_wav->lockSemaphore = HANDLE(HANDLE_FLAG_PROTECT_FROM_CLOSE | HANDLE_FLAG_INHERIT);
 		THISCALL_2(VOID, 0x59A510, this, button_wav);
-		clickSoundVar = backup;
+		playSounds = backup;
 	}
 #pragma push_macro("PlaySound")
 #ifdef PlaySound
@@ -36222,7 +36299,7 @@ namespace h3
         switch (msg.command)
         {
         case eMsgCommand::WHEEL_BUTTON:
-            if (msg.subtype != eMsgSubtype::MOUSE_WHEEL_BUTTON_DOWN ||
+            if (msg.subtype != eMsgSubtype::MOUSE_WHEEL_BUTTON_DOWN &&
                 msg.subtype != eMsgSubtype::MOUSE_WHEEL_BUTTON_UP)
                 break;
             /* fall through */
@@ -36230,7 +36307,7 @@ namespace h3
         {
             if (deactivatesCount > 0)
                 break;
-            if (!IsActive())
+            if (!parent || !IsActive())
                 break;
             const int x = msg.GetX() - parent->GetX();
             const int y = msg.GetY() - parent->GetY();
@@ -36246,8 +36323,8 @@ namespace h3
 
     _H3API_ H3DlgItem* H3DlgItem::Destroy(BOOL8 deallocate)
     {
-        vDestroy(deallocate);
-        return this;
+        vDestroy(deallocate ? 1u : 0u);
+        return deallocate ? nullptr : this;
     }
     _H3API_ VOID H3DlgItem::EnableItem(BOOL enable)
     {
@@ -36347,6 +36424,10 @@ namespace h3
     {
         RemoveState(eControlState::SHADED);
     }
+	_H3API_ VOID H3DlgItem::SetShaded(BOOL shaded)
+	{
+		shaded ? Shade() : UnShade();
+	}
     _H3API_ H3DlgItem* H3DlgItem::Activate()
     {
         AddState(eControlState::ACTIVE);
@@ -37051,7 +37132,12 @@ namespace h3
     }
     _H3API_ VOID H3DlgScrollbar::SetButtonPosition()
     {
-        btnPosition = sizeFree * tick / (ticksCount - 1) + btnSize2;
+        if (ticksCount <= 1)
+        {
+            btnPosition = btnSize2;
+            return;
+        }
+        btnPosition = btnSize2 + static_cast<INT32>(static_cast<INT64>(sizeFree) * tick / (ticksCount - 1));
     }
     _H3API_ BOOL H3DlgScrollbar::IsHorizontal() const
     {

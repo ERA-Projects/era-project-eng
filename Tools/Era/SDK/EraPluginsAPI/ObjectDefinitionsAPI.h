@@ -15,4 +15,17 @@ struct DefinitionsApi
     // This is not a domain table capacity.
     int(__stdcall *subtypeCount)(int);
 };
+
+// Game-only catalog metadata. The visitor runs synchronously. The caller owns the preview.
+constexpr const char *CATALOG = "ERA.Services.ObjectCatalog.v1";
+struct CatalogApi
+{
+    unsigned structSize, version;
+    bool (*isOriginal)(int, int);
+    bool (*isAdded)(int, int);
+    int (*page)(int, int);
+    const char *(*name)(int, int);
+    void (*visitAdded)(void (*visit)(int, int));
+    H3LoadedPcx16 *(*preview)(int, int);
+};
 } // namespace era_objects

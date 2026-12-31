@@ -91,4 +91,22 @@ inline const Api *GetApi()
                : nullptr;
 }
 static_assert(sizeof(FrameBinding) == 12, "Graphics API v1 binding layout");
+
+// Independently versioned service for complete, privately owned DEF resources.
+// Canvases are borrowed H3LoadedPcx16 pointers, all the same dimensions. Cyan
+// pixels become transparent. The returned DEF is borrowed until remove/clear;
+// use native IncreaseReferences/Dereference to retain it while a UI is open.
+constexpr const char *MEMORY_DEF_SERVICE = "ERA.Services.Graphics.MemoryDef.v1";
+struct MemoryDefApi
+{
+    std::uint32_t structSize, version;
+    int(__stdcall *create)(const char *name,const void *const *canvases,unsigned count,void **result);
+    int(__stdcall *remove)(const char *name); // refuses a resource with external references
+    unsigned(__stdcall *clear)();            // removes all unused resources created by this service
+};
+static_assert(sizeof(MemoryDefApi)==20,"Memory DEF API Win32 layout");
+inline const MemoryDefApi *GetMemoryDefApi()
+{
+    return era_services::Find<MemoryDefApi>(MEMORY_DEF_SERVICE);
+}
 } // namespace era_graphics

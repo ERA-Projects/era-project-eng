@@ -2,6 +2,55 @@
 
 **ERA Project 3.0.0 is in active development. All WoG objects and WoG scripts are being rewritten for this release. Mod authors who rely on them will soon need to adapt their mods to the new implementations.**
 
+### Version 2.307
+
+#### WoG — map setup and pre-battle decisions in multiplayer
+
+- Updated `ERA_RuntimeServices.era` to 1.0.1-rc1. Scripts can now collect several settings in one dialog. For example, a map author can add one button for garrison density and another for replacement rules. Each button calls its own ERM function and shows the current setting on the right. With only one entry, the plugin calls its function directly.
+
+| ERM export | Usage |
+| --- | --- |
+| `Erm_ButtonListBegin`, `Erm_ButtonListAdd` | Start a list and add a caption, callback and status text under a unique positive tag. |
+| `Erm_ButtonListSetCaption`, `Erm_ButtonListSetText` | Update the button label or the text beside it while the dialog is open. |
+| `Erm_ButtonListSetValue`, `Erm_ButtonListGetValue` | Store up to eight integers per tag in slots 0–7. Read the choices before ending the session. |
+| `Erm_ButtonListShow`, `Erm_ButtonListEnd` | Show the list, then release it. Show returns 1 on confirmation or direct invocation, 0 on cancellation, −2 for an empty list and −1 on error. |
+
+- Added a way to ask the defending player for a decision before battle data is sent. Both peers register the same tag with `Erm_RegisterBattleChoice` at `OnStartOrLoad`. The attacker calls `Erm_RequestBattleChoice` in `OnBeforeBattleBeforeDataSend` with the player colours, hero IDs and one script-defined integer. The callback on the defending side writes the answer to `x3`. Only one request can be pending at a time, with a 120-second limit. A timeout, an error or a change to the defending army returns −1.
+- `Erm_ClearMapVision` clears explored terrain for the players selected by a colour bitmask on both map levels.
+- `Erm_WogificationNetworkRole` lets scripts check which peer prepares the map. In network games, `Erm_ReplaceObject` now returns −3 before changing the map if called outside the host's replacement phase. Stop the pass on a negative result. Zero means the candidate was rejected before removal.
+
+#### WoG — random maps and plugin API
+
+- Updated `RMG_CustomizeObjectProperties.era` to 2.7.2. Fixed starting hero selection and portrait previews with extended hero tables. Random maps check campaign status, game edition and the map's hero mask. Authored scenarios can explicitly allow campaign heroes. The selection API ignores the four padding bits after the original 156 heroes.
+- `HeroSelectionAPI.hpp` lets a mod register a table provider with `RMG_RegisterHeroTablesProvider` and read the active tables with `RMG_GetHeroTables`. A provider can supply hero and class counts, owners, hiring masks, hero instances and a per-player selection check. Without a provider, RMG uses the game's tables. Unregister the provider before unloading its DLL.
+- RMG publishes `ERA.Services.ObjectCatalog.v1` through `ObjectDefinitionsAPI.h`. Mods can distinguish original and added objects by type and subtype, enumerate additions, look up a name and settings page, and request a preview. The caller owns the preview. The settings dialog now links to the [object properties customizer](https://era-projects.github.io/object-properties-customizer/).
+- `GraphicsAPI.h` adds `ERA.Services.Graphics.MemoryDef.v1` in `ERA_RuntimeServices.era`. With `GetMemoryDefApi()`, a plugin can build a named DEF in memory from equal-sized `H3LoadedPcx16` images, using cyan for transparency. Retain the DEF with `IncreaseReferences` while a dialog uses it and release it with `Dereference`. `remove` and `clear` skip resources still in use.
+- `DialogScrollbarAPI.hpp` adds `SetScrollbarInteraction` and `UpdateScrollbarPanel`. A dialog can limit wheel input to the panel under the cursor, respect disabled controls and let an active drag finish. ERA Help and the combat health bar settings now use these checks.
+
+#### WoG — wogification SDK and adventure map objects
+
+- **For mod authors.** `WogificationAPI.h` now declares the `Options_Wogify*` interface of `ERA_OptionsMenu.era`. Check for the provider and its exports before use. The SDK includes the declarations, but this build does not ship the menu plugin. Mods using the former `RMG_Wogify*` exports need to update their lookup.
+- The API can filter sources and targets by group, map kind and level, track limits and weights, and run an ERM initializer after placement. Separate passes cover monsters and artifacts. Scripts can identify quest stacks, filter creature and artifact tiers and decide per spell level whether to keep scrolls or replace them with chests or gold. Runtime Services checks placement geometry.
+- `WogificationMenuAPI.h` describes how an external editor can read objects and group rules, check a source and target for compatibility and save the enabled targets. `ReadGroup` takes editor overrides into account. The caller supplies the buffers.
+- `Objects_WoGObjectsExtender.era` now includes native visit handlers for 23 WoG subtypes, including the Battle Academy, Market of Time, Adventure Cave and Emerald Tower. The plugin recognizes both the original type 63 and the separate type 141. The regular Pyramid (`63/0`) keeps its original behaviour.
+- To avoid granting a reward twice, check `wog_objects.native.plugin_handles.<type>.<subtype>` before running a custom visit script. A value of 1 assigns the visit to the plugin, 0 to ERM. For example, setting `wog_objects.native.plugin_handles.63.51` to 0 gives the old Market of Time to ERM independently of `141/51`. Scripts for type 141 need their own trigger.
+
+#### WoG — battles and interface
+
+- Hiding quick combat animations now preserves the player's spellcasting preference. AI-controlled armies can still cast spells. Improved pre-battle saving when several plugins intercept the same battle call.
+- Separated cosmetic and AI evaluation rolls from combat rolls. Opening a preview or evaluating an action no longer advances the random sequence used for damage, morale, luck and spell effects. Combat fixes now identify the acting stack even when it differs from the selected stack.
+- Fixed PvP chat display, WoG month generation and the display of AI teleportation through fog of war. Town bonus messages now use the town status panel.
+
+#### Mods and scripts
+
+- **Advanced Classes Mod** has moved out of the base distribution and the full profile. To continue a saved game that uses it, install the mod through the Heroes Launcher Mod Browser or download it from the [mod repository](https://github.com/PerryR-1971/Advanced-Classes-Mod).
+- Updated **Difficulty Mod** to 1.2. Progressive Difficulty now applies both scheduled increases even when the AI moves first. Changing settings during a game rejects days already underway and preserves confirmed AI settings when opening the neutral army panel.
+- Fixed Mixed Neutrals applying growth retroactively above 4,000 creatures. Doubling a stack during play no longer triggers weekly growth or upgrades. AI Recover Losses restores half the losses against neutrals, rounded up, only for surviving stacks. AI commanders retain their base damage before Payday.
+- Fixed Battle Reward chances at 0% and 100%. Skipping a rare reward or receiving an unusable spell now grants experience. Disabled creature banks no longer contribute reward points.
+- **Secondary Skills Scrolling** now uses the number of visible slots to calculate pages and rotates the full skill list. **WoG Scripts** keeps hidden skills in order when merging Warfare skills. Map authors can adjust the daily Estates bonus with `WOG_109_ADDITIONAL_GOLD_PER_100000_EXP` in place of `v2333`. The default is 100 gold per 100,000 experience at Expert level.
+- **Game Enhancement Mod** now uses the same entrance as the game's mouse-over hint when several objects overlap. Fixed hints for spells and skills already learned and added neutral stack checks on `OnCheckNeutralStacks` and at the start of each day after day one.
+
+
 ### Version 2.306
 
 #### WoG — main-menu background and rendering
