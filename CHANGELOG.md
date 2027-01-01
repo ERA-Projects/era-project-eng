@@ -1,3 +1,9 @@
+### Version 2.309
+
+#### WoG:
+- fixed an issue where the "erm_hooker.era" plugin incorrectly passed the index of named functions;
+
+
 ### Version 2.308
 
 - hotfix
